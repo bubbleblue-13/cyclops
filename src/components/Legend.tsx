@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../store';
 import { LEGENDS } from '../lib/colors';
 import { fromKt, UNIT_LABEL } from '../lib/units';
+import { isScalarLive, subscribeScalarStatus } from '../lib/scalarSource';
 
 /** Compact colour legend: unit label, gradient bar, value ticks. */
 export default function Legend() {
@@ -9,6 +10,11 @@ export default function Legend() {
   const units = useStore((s) => s.units);
   const windLive = useStore((s) => s.windLive);
   const def = LEGENDS[layer];
+    const [scalarLive, setScalarLive] = useState(isScalarLive());
+  useEffect(() => {
+    setScalarLive(isScalarLive());
+    return subscribeScalarStatus(() => setScalarLive(isScalarLive()));
+  }, []);
 
   const gradient = useMemo(() => {
     if (!def) return '';
@@ -20,7 +26,18 @@ export default function Legend() {
   const unit = def.kind === 'wind' ? UNIT_LABEL[units] : def.unit;
   const show = (v: number) => (def.kind === 'wind' ? Math.round(fromKt(v, units)) : v);
   const last = def.ticks.length - 1;
-  const source = def.kind === 'wind' ? (windLive ? 'GFS' : 'demo field') : def.kind === 'radar' ? 'RainViewer' : 'demo field';
+    const source =
+    def.kind === 'wind'
+      ? windLive
+        ? 'GFS'
+        : 'demo field'
+      : def.kind === 'radar'
+        ? 'RainViewer'
+        : scalarLive
+          ? def.kind === 'wave'
+            ? 'GFS-Wave'
+            : 'GFS'
+          : 'demo field';
 
   return (
     <div className="glass pointer-events-auto w-[min(300px,100%)] px-3 pb-1 pt-1.5 md:pb-1.5 md:pt-2" role="img" aria-label={`${def.title} legend, ${unit}`}>

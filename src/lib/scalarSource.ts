@@ -21,6 +21,20 @@ let enabled = false;
 let started = false;
 let offsetH = 0; // hours between the GFS cycle time and "now"
 let onLoad: (() => void) | null = null;
+const statusListeners = new Set<() => void>();
+
+/** True once the live scalar feed has been reached (used by the legend label). */
+export function isScalarLive(): boolean {
+  return enabled;
+}
+
+/** Notifies when the live/synthetic status changes. Returns an unsubscribe function. */
+export function subscribeScalarStatus(fn: () => void): () => void {
+  statusListeners.add(fn);
+  return () => {
+    statusListeners.delete(fn);
+  };
+}
 
 /** Called whenever a new frame arrives so the canvas can redraw at once. */
 export function setScalarListener(fn: (() => void) | null): void {
@@ -53,6 +67,7 @@ async function loadCycle(): Promise<void> {
     frames.set(0, parse(json));
     enabled = true;
     onLoad?.();
+    statusListeners.forEach((f) => f());
   } catch {
     if (!enabled) setTimeout(() => void loadCycle(), RETRY_MS); // not configured yet / transient failure
   }

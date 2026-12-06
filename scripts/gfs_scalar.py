@@ -26,7 +26,7 @@ ATMOS = (
 )
 WAVE = (
     "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfswave.pl"
-    "?dir=%2Fgfs.{ymd}%2F{hh}%2Fwave%2Fgridded&file=gfswave.t{hh}z.global.0p16.f{fff}.grib2"
+    "?dir=%2Fgfs.{ymd}%2F{hh}%2Fwave%2Fgridded&file=gfswave.t{hh}z.global.0p25.f{fff}.grib2"
     "&var_HTSGW=on&lev_surface=on"
 )
 UA = {"User-Agent": "eyewall-wind-pipeline/1.0"}
