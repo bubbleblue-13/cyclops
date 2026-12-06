@@ -19,6 +19,12 @@ const pending = new Set<number>();
 let liveEnabled = false;
 let model: Model = 'GFS';
 let offsetH = 0; // hours between GFS cycle time and "now"
+let onLoad: (() => void) | null = null;
+
+/** Called whenever a new live grid arrives, so the renderer can refresh at once. */
+export function setWindListener(fn: () => void): void {
+  onLoad = fn;
+}
 
 function synthetic(hour: number, m: Model): Grid {
   const key = `${m}:${hour}`;
@@ -46,6 +52,7 @@ async function fetchLive(snap: number): Promise<boolean> {
     const g = parseGrib2Json(await r.json(), Math.max(0, snap - offsetH), model);
     if (!g) throw new Error('bad grid');
     live.set(snap, { g, at: Date.now() });
+    onLoad?.();
     return true;
   } catch {
     return false;
@@ -67,6 +74,7 @@ async function loadCycle(): Promise<boolean> {
     if (!g) throw new Error('bad grid');
     live.clear();
     live.set(0, { g, at: Date.now() });
+    onLoad?.();
     return true;
   } catch {
     return false;
@@ -77,6 +85,7 @@ export async function initWind(): Promise<void> {
   const ok = await loadCycle();
   liveEnabled = ok;
   useStore.setState({ windLive: ok });
+  if (ok) onLoad?.(); // live mode is on now: re-sample the field
   if (ok) setInterval(() => void loadCycle(), SIX_H); // GFS cycles every 6 h
 }
 
