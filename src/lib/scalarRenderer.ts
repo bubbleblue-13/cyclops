@@ -57,7 +57,7 @@ export function drawScalar(canvas: HTMLCanvasElement, map: MLMap, layer: ScalarL
           : layer === 'pressure'
             ? field.pres(lon, lat)
             : field.wave(lon, lat);
-      if (layer === 'waves' && (lat > 72 || lat < -72)) continue; 
+      if (layer === 'waves' && (lat > 60 || lat < -60)) continue; 
       if (v !== v) continue; // no data (e.g. land in the wave grid): leave the pixel transparent
       let t = (v - lo) / (hi - lo);
       t = t < 0 ? 0 : t > 1 ? 1 : t;

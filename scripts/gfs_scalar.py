@@ -68,6 +68,10 @@ def to_1deg(vals, lo1, la1, di, dj):
     out = vals[np.clip(j, 0, ny - 1)][:, np.clip(i, 0, nx - 1)].astype(float)
     out[~jok, :] = np.nan
     out[:, ~iok] = np.nan
+    # tutup celah 1 baris (jahitan antar-grid, mis. lintang -15): isi dari baris atas & bawah
+    for r in range(1, out.shape[0] - 1):
+        gap = np.isnan(out[r]) & ~np.isnan(out[r - 1]) & ~np.isnan(out[r + 1])
+        out[r, gap] = 0.5 * (out[r - 1, gap] + out[r + 1, gap])
     return out
 
 

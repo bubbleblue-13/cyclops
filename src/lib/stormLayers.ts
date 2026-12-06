@@ -47,8 +47,14 @@ export class StormLayers {
     for (const id of ['tracks-past', 'tracks-fcst', 'cones', 'fixes']) {
       map.addSource(id, { type: 'geojson', data: empty() });
     }
-    map.addLayer({ id: 'cone-fill', type: 'fill', source: 'cones', paint: { 'fill-color': '#FFFFFF', 'fill-opacity': ['*', 0.12, ['get', 'op']] } });
-    map.addLayer({ id: 'cone-line', type: 'line', source: 'cones', paint: { 'line-color': '#FFFFFF', 'line-width': 1, 'line-opacity': ['*', 0.3, ['get', 'op']] } });
+        map.addLayer({ id: 'cone-fill', type: 'fill', source: 'cones', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['*', 0.2, ['get', 'op']] } });
+    map.addLayer({
+      id: 'cone-line',
+      type: 'line',
+      source: 'cones',
+      layout: { 'line-join': 'round' },
+      paint: { 'line-color': ['get', 'color'], 'line-width': 1.6, 'line-opacity': ['*', 0.85, ['get', 'op']] },
+    });
     map.addLayer({
       id: 'track-past',
       type: 'line',
@@ -229,7 +235,11 @@ export class StormLayers {
         const ring = conePolygon([now, ...st.forecast].map((f) => ({ lat: f.lat, lon: f.lon, lead: f.h - now.h })));
         const coneOp = Math.max(0, (p - 0.55) / 0.45) * (isSel ? 1 : 0.5);
         if (ring && coneOp > 0)
-          cones.features.push({ type: 'Feature', properties: { op: coneOp }, geometry: { type: 'Polygon', coordinates: [ring] } });
+          cones.features.push({
+            type: 'Feature',
+            properties: { op: coneOp, color: categoryOf(now.wind, st.basin).color },
+            geometry: { type: 'Polygon', coordinates: [ring] },
+          });
       }
 
       // 6-hour fixes (observed) + forecast fixes
