@@ -49,14 +49,19 @@ def fetch(url: str, dest: Path, tries: int = 3) -> bool:
     return False
 
 
-def to_1deg(vals, lo1, la1, di, dj, up):
-    """Resample (nearest) grid lat/lon biasa ke grid 1 derajat: lat 90..-90, lon 0..359."""
+def to_1deg(vals, lo1, la1, di, dj):
+    """Resample (nearest) grid lat/lon biasa ke grid 1 derajat: lat 90..-90, lon 0..359.
+
+    di/dj = langkah antar titik (derajat). dj BERTANDA: negatif jika baris pertama di utara
+    (utara -> selatan), positif jika selatan -> utara. Diturunkan dari titik pertama dan
+    terakhir di file, jadi tidak bergantung pada flag arah pemindaian.
+    """
     ny, nx = vals.shape
     lats = 90 - np.arange(181)
     lons = np.arange(360)
-    j = np.rint(((lats - la1) if up else (la1 - lats)) / dj).astype(int)
+    j = np.rint((lats - la1) / dj).astype(int)
     i = np.rint(((lons - lo1) % 360) / di).astype(int)
-    if abs(di * nx - 360) < 1e-3:  # grid global: sambung di bujur 360
+    if abs(di * nx - 360) < 0.5 * di:  # grid global: sambung di bujur 360
         i = i % nx
     jok = (j >= 0) & (j < ny)
     iok = (i >= 0) & (i < nx)
@@ -64,6 +69,9 @@ def to_1deg(vals, lo1, la1, di, dj, up):
     out[~jok, :] = np.nan
     out[:, ~iok] = np.nan
     return out
+
+
+_logged = set()
 
 
 def read_fields(path: Path):
@@ -84,14 +92,20 @@ def read_fields(path: Path):
                 ni, nj = codes_get(gid, "Ni"), codes_get(gid, "Nj")
                 vals = codes_get_values(gid).reshape(nj, ni).astype(float)
                 vals[vals >= 1e19] = np.nan
-                arr = to_1deg(
-                    vals,
-                    codes_get(gid, "longitudeOfFirstGridPointInDegrees"),
-                    codes_get(gid, "latitudeOfFirstGridPointInDegrees"),
-                    codes_get(gid, "iDirectionIncrementInDegrees"),
-                    codes_get(gid, "jDirectionIncrementInDegrees"),
-                    bool(codes_get(gid, "jScansPositively")),
-                )
+                la1 = codes_get(gid, "latitudeOfFirstGridPointInDegrees")
+                la2 = codes_get(gid, "latitudeOfLastGridPointInDegrees")
+                lo1 = codes_get(gid, "longitudeOfFirstGridPointInDegrees")
+                lo2 = codes_get(gid, "longitudeOfLastGridPointInDegrees")
+                dj = (la2 - la1) / (nj - 1)  # bertanda
+                di = (((lo2 - lo1) % 360) or 360.0) / (ni - 1)
+                arr = to_1deg(vals, lo1, la1, di, dj)
+                if name not in _logged:  # diagnostik sekali per jenis data
+                    _logged.add(name)
+                    rows = np.where(np.isfinite(arr).any(axis=1))[0]
+                    cover = f"{90 - rows.max()}..{90 - rows.min()}" if rows.size else "kosong"
+                    print(f"    [{name}] Ni={ni} Nj={nj} lat {la1}..{la2} lon {lo1}..{lo2} "
+                          f"di={di:.4f} dj={dj:.4f} -> data lintang {cover}, "
+                          f"{np.isfinite(vals).mean() * 100:.0f}% titik bernilai")
                 if name == "temp":
                     arr = arr - 273.15
                 elif name == "pres":
