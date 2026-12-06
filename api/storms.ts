@@ -41,10 +41,18 @@ const MS_TO_KT = 1 / 0.514444;
 const HOUR = 3_600_000;
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
-async function getJson(url: string): Promise<any> {
-  const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(8000) });
-  if (!r.ok) throw new Error(`${r.status} ${url}`);
-  return r.json();
+async function getJson(url: string, tries = 2): Promise<any> {
+  let err: unknown;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(8000) });
+      if (!r.ok) throw new Error(`${r.status} ${url}`);
+      return await r.json();
+    } catch (e) {
+      err = e;
+    }
+  }
+  throw err;
 }
 
 /* ───────────────────────── NHC (Atlantic / East + Central Pacific) ───────────────────────── */
@@ -267,6 +275,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
   const storms = [...(nhc.status === 'fulfilled' ? nhc.value : []), ...(gd.status === 'fulfilled' ? gd.value : [])];
-  res.setHeader('Cache-Control', recent > 0 ? 'no-store' : 's-maxage=600, stale-while-revalidate=300');
-  res.status(200).json({ storms, updated: Date.now(), feeds: { nhc: nhc.status, gdacs: gd.status } });
+    const degraded = nhc.status === 'rejected' || gd.status === 'rejected';
+  res.setHeader('Cache-Control', recent > 0 || degraded ? 'no-store' : 's-maxage=600, stale-while-revalidate=300');
+  res.status(200).json({
+    storms,
+    updated: Date.now(),
+    feeds: { nhc: nhc.status, gdacs: gd.status },
+    errors: {
+      nhc: nhc.status === 'rejected' ? String(nhc.reason?.message ?? nhc.reason) : undefined,
+      gdacs: gd.status === 'rejected' ? String(gd.reason?.message ?? gd.reason) : undefined,
+    },
+  });
 }
