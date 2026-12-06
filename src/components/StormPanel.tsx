@@ -45,12 +45,12 @@ function StormRow({ storm }: { storm: Storm }) {
   const cat = categoryOf(f.wind);
   const secondary = units === 'kt' ? 'kmh' : 'kt';
   return (
-    <div className={`rounded-xl border ${selected ? 'border-white/15 bg-white/[0.06]' : 'border-transparent'}`}>
+    <div className={`rounded-xl border ${selected ? 'border-black/15 bg-black/[0.06]' : 'border-transparent'}`}>
       <button
         onClick={() => select(selected ? null : storm.id)}
         aria-expanded={selected}
         aria-label={`${storm.name}, ${cat.label}, ${Math.round(f.wind)} knots, ${Math.round(f.pressure)} hectopascals`}
-        className="btn flex h-16 w-full items-center gap-3 rounded-xl px-3 text-left hover:!translate-y-0 hover:bg-white/5"
+        className="btn flex h-16 w-full items-center gap-3 rounded-xl px-3 text-left hover:!translate-y-0 hover:bg-black/5"
       >
         <span className="cat-dot" style={{ ['--c' as string]: cat.color }} />
         <span className="min-w-0 flex-1">
@@ -84,7 +84,7 @@ function StormRow({ storm }: { storm: Storm }) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-white/[0.04] px-2.5 py-2">
+    <div className="rounded-lg bg-black/[0.04] px-2.5 py-2">
       <div className="text-[11px] text-mute">{label}</div>
       <div className="num text-[13px] text-ink">{value}</div>
     </div>
@@ -147,7 +147,7 @@ function StormDetail({ storm }: { storm: Storm }) {
                 const f = fixAt(storm, now.h + l);
                 const c = categoryOf(f.wind);
                 return (
-                  <tr key={l} className="bg-white/[0.04]">
+                  <tr key={l} className="bg-black/[0.04]">
                     <td className="rounded-l-lg py-1.5 pl-2.5 text-mute">+{l}h</td>
                     <td className="py-1.5">
                       <span className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: c.color }} />
@@ -161,7 +161,7 @@ function StormDetail({ storm }: { storm: Storm }) {
             </tbody>
           </table>
         ) : (
-          <p className="rounded-lg bg-white/[0.04] px-2.5 py-2 text-[12px] text-mute">The live feed has no forecast track for this storm.</p>
+          <p className="rounded-lg bg-black/[0.04] px-2.5 py-2 text-[12px] text-mute">The live feed has no forecast track for this storm.</p>
         )}
       </div>
 
@@ -169,11 +169,11 @@ function StormDetail({ storm }: { storm: Storm }) {
         <button
           onClick={toggleFollow}
           aria-pressed={following}
-          className={`btn h-10 flex-1 gap-1.5 rounded-lg text-[13px] font-ui ${following ? 'btn-accent' : 'border border-white/15 bg-white/5'}`}
+          className={`btn h-10 flex-1 gap-1.5 rounded-lg text-[13px] font-ui ${following ? 'btn-accent' : 'border border-black/15 bg-black/5'}`}
         >
           <Crosshair size={16} aria-hidden /> {following ? 'Following' : 'Follow track'}
         </button>
-        <button onClick={share} className="btn h-10 flex-1 gap-1.5 rounded-lg border border-white/15 bg-white/5 text-[13px] font-ui">
+        <button onClick={share} className="btn h-10 flex-1 gap-1.5 rounded-lg border border-black/15 bg-black/5 text-[13px] font-ui">
           <Share2 size={16} aria-hidden /> Share
         </button>
       </div>
@@ -209,7 +209,7 @@ function Empty({ basin }: { basin: BasinFilter }) {
         {basin === 'ALL' ? 'The tropics are quiet right now.' : `${BASIN_NAME[basin]} is quiet right now.`} The feed refreshes every 10 minutes.
       </p>
       {status === 'live' && (
-        <button className="chip mt-3 !h-8 hover:bg-white/10" onClick={() => setForceDemo(true)}>
+        <button className="chip mt-3 !h-8 hover:bg-black/10" onClick={() => setForceDemo(true)}>
           Preview with demo storms
         </button>
       )}

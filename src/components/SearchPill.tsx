@@ -157,7 +157,7 @@ export default function SearchPill() {
                 aria-selected={i === active}
                 onMouseEnter={() => setActive(i)}
                 onClick={() => choose(h)}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 ${i === active ? 'bg-white/10' : ''}`}
+                className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 ${i === active ? 'bg-black/10' : ''}`}
               >
                 {h.kind === 'storm' ? (
                   <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: h.color }} />

@@ -69,7 +69,7 @@ export default function BottomSheet() {
           onClick={cycle}
           className="h-6 w-16 rounded-full"
         >
-          <span className="mx-auto block h-1 w-9 rounded-full bg-white/30" />
+          <span className="mx-auto block h-1 w-9 rounded-full bg-black/30" />
         </button>
       </div>
       <div className="flex min-h-0 flex-1 flex-col" style={{ maxHeight: visible[snap] - 28 }}>

@@ -116,7 +116,7 @@ export function SettingsMenu() {
             aria-checked={forceDemo}
             aria-label="Use demo storms"
             onClick={() => setForceDemo(!forceDemo)}
-            className={`btn relative h-6 w-11 rounded-full border border-white/10 ${forceDemo ? 'bg-accent' : 'bg-white/10'}`}
+            className={`btn relative h-6 w-11 rounded-full border border-black/10 ${forceDemo ? 'bg-accent' : 'bg-black/10'}`}
           >
             <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${forceDemo ? 'left-[22px]' : 'left-0.5'}`} />
           </button>
@@ -130,7 +130,7 @@ export function SettingsMenu() {
             ))}
           </div>
         </Row>
-        <div className="mt-2 space-y-1 border-t border-white/10 pt-2 text-[12px] text-mute">
+        <div className="mt-2 space-y-1 border-t border-black/10 pt-2 text-[12px] text-mute">
           <p>
             Storms:{' '}
             <span className="text-ink">

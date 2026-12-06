@@ -117,13 +117,13 @@ export default function Timeline() {
           className={`relative cursor-pointer touch-none ${mobile ? 'h-8' : 'h-6'}`}
         >
           {/* rail */}
-          <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-white/10" />
-          <div className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-white/25" style={{ left: `${pct(0)}%`, width: `${Math.max(0, thumbPct - pct(0))}%` }} />
+          <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-black/10" />
+          <div className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-black/25" style={{ left: `${pct(0)}%`, width: `${Math.max(0, thumbPct - pct(0))}%` }} />
           {/* ticks */}
           {ticks.map((t) => (
             <span
               key={t.h}
-              className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${t.kind === 'day' ? 'h-4 w-px bg-white/45' : t.kind === 'half' ? 'h-2.5 w-px bg-white/30' : 'h-1.5 w-px bg-white/20'}`}
+              className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${t.kind === 'day' ? 'h-4 w-px bg-black/45' : t.kind === 'half' ? 'h-2.5 w-px bg-black/30' : 'h-1.5 w-px bg-black/20'}`}
               style={{ left: `${pct(t.h)}%` }}
             />
           ))}
@@ -151,7 +151,7 @@ export default function Timeline() {
         </div>
       </div>
 
-      <div role="radiogroup" aria-label="Forecast model" className="flex flex-none items-center gap-0.5 rounded-full border border-white/10 bg-white/[0.04] p-0.5">
+      <div role="radiogroup" aria-label="Forecast model" className="flex flex-none items-center gap-0.5 rounded-full border border-black/10 bg-black/[0.04] p-0.5">
         {MODELS.map((m) => (
           <button
             key={m}

@@ -3,13 +3,13 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      colors: {
-        accent: '#9D0300',
-        ink: '#F2F5F8',
-        mute: '#9AA7B4',
-        ocean: '#0B1620',
-        land: '#1A2733',
-        coast: '#2F4254',
+            colors: {
+        accent: '#B3120F',
+        ink: '#1B2733',
+        mute: '#5E6E7D',
+        ocean: '#DCE7F0',
+        land: '#F3EFE6',
+        coast: '#B9C6D2',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],

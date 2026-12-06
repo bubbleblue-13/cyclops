@@ -97,7 +97,7 @@ export function LayerPopover() {
                   setPopover(null);
                 }}
                 className={`btn flex h-[62px] flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-[10px] leading-tight ${
-                  layer === id ? 'bg-accent text-white' : 'bg-white/5 text-ink'
+                  layer === id ? 'bg-accent text-white' : 'bg-black/5 text-ink'
                 }`}
               >
                 <Icon size={20} aria-hidden />

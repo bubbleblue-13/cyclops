@@ -27,7 +27,7 @@ export function categoryOf(windKt: number): Category {
 }
 
 /* ───────── Scalar colour ramps (d3-scale) ───────── */
-export const WIND_STOPS = ['#3B5BDB', '#2FBF71', '#F4D03F', '#E8590C', '#C2255C', '#7048E8'];
+export const WIND_STOPS = ['#2F5BD0', '#1E9E5A', '#C9A100', '#D9480F', '#B0164F', '#5F3DC4'];
 /** wind speed in knots → colour */
 export const windScale = scaleLinear<string>()
   .domain([0, 10, 20, 34, 50, 64])

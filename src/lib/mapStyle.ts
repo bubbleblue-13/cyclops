@@ -2,11 +2,8 @@ import type { StyleSpecification } from 'maplibre-gl';
 import { landGeo } from './land';
 
 export const C = {
-  ocean: '#0B1620',
-  land: '#1A2733',
-  coast: '#2F4254',
-  label: '#6F8294',
-  border: '#27384A',
+  ocean: '#DCE7F0', land: '#F3EFE6', coast: '#B9C6D2',
+  label: '#5E6E7D', border: '#C9D3DC',
 };
 
 const FONT = ['Noto Sans Regular'];

@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --accent: #9d0300;
-  --ink: #f2f5f8;
-  --mute: #9aa7b4;
-  --glass: rgba(18, 24, 32, 0.82);
-  --stack-h: 120px;
-  --ease-panel: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --accent: #b3120f;
+  --ink: #1b2733;
+  --mute: #5e6e7d;
+  --glass: rgba(255, 255, 255, 0.88);
 }
+html, body, #root { background: #dce7f0; }
+.vignette { background: none; }
 
 html,
 body,
@@ -128,16 +128,18 @@ input { -webkit-user-select: text; user-select: text; }
 .storm-marker.hi .sm-glow { display: block; }
 .sm-label {
   position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
-  margin-top: 3px; font: 600 11px/1 'Inter', sans-serif; color: var(--ink);
-  text-shadow: 0 1px 3px #000, 0 0 6px #000; pointer-events: none; white-space: nowrap;
+  margin-top: 3px; font: 600 11px/1 'Inter', sans-serif;
+  color: var(--ink);
+  text-shadow: 0 0 3px #fff, 0 0 6px #fff;   /* halo putih, bukan hitam */
+  pointer-events: none; white-space: nowrap;
 }
-.storm-marker.sel .sm-label { color: #fff; }
+.storm-marker.sel .sm-label { color: var(--ink); }
 .storm-marker:focus-visible { border-radius: 9999px; }
 
 /* ───────── Hover tooltip ───────── */
 .eyewall-popup .maplibregl-popup-content {
   background: var(--glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 8px 10px; color: var(--ink);
+  border: 1px solid rgba(0,0,0,0.10); border-radius: 10px; padding: 8px 10px; color: var(--ink);
   box-shadow: 0 8px 24px rgba(0,0,0,.35); font-size: 12px; min-width: 150px;
 }
 .eyewall-popup .maplibregl-popup-tip { display: none; }
