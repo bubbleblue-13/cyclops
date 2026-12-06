@@ -12,13 +12,13 @@ export interface Category {
   min: number;
 }
 export const CATEGORIES: Category[] = [
-  { key: 'TD', label: 'Tropical Depression', short: 'TD', color: '#5EBAFF', min: 0 },
-  { key: 'TS', label: 'Tropical Storm', short: 'TS', color: '#00E0B0', min: 34 },
-  { key: 'C1', label: 'Category 1', short: 'Cat 1', color: '#FFE84D', min: 64 },
-  { key: 'C2', label: 'Category 2', short: 'Cat 2', color: '#FFB030', min: 83 },
-  { key: 'C3', label: 'Category 3', short: 'Cat 3', color: '#FF7A1A', min: 96 },
-  { key: 'C4', label: 'Category 4', short: 'Cat 4', color: '#FF3B30', min: 113 },
-  { key: 'C5', label: 'Category 5', short: 'Cat 5', color: '#D4007A', min: 137 },
+  { key: 'TD', label: 'Tropical Depression', short: 'TD',    color: '#1F7FD1', min: 0 },
+  { key: 'TS', label: 'Tropical Storm',      short: 'TS',    color: '#0E8F72', min: 34 },
+  { key: 'C1', label: 'Category 1',          short: 'Cat 1', color: '#A67C00', min: 64 },
+  { key: 'C2', label: 'Category 2',          short: 'Cat 2', color: '#E07A00', min: 83 },
+  { key: 'C3', label: 'Category 3',          short: 'Cat 3', color: '#D9480F', min: 96 },
+  { key: 'C4', label: 'Category 4',          short: 'Cat 4', color: '#C92A2A', min: 113 },
+  { key: 'C5', label: 'Category 5',          short: 'Cat 5', color: '#A61E6D', min: 137 },
 ];
 export function categoryOf(windKt: number): Category {
   let c = CATEGORIES[0];

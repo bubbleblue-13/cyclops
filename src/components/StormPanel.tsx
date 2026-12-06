@@ -117,7 +117,7 @@ function StormDetail({ storm }: { storm: Storm }) {
   return (
     <div className="px-3 pb-3 pt-1">
       <div className="mb-2 flex flex-wrap items-center gap-2">
-        <span className="font-ui rounded-md px-2 py-1 text-[12px] text-[#0B1620]" style={{ background: cat.color }}>
+        <span className="font-ui rounded-md px-2 py-1 text-[12px] text-white" style={{ background: cat.color }}>
           {cat.label}
         </span>
         <span className="text-[12px] text-mute">{typeLabel(storm.basin, fx.wind)} · {BASIN_NAME[storm.basin]}</span>
@@ -230,7 +230,7 @@ export function StormPanelBody({ scrollMax }: { scrollMax?: number }) {
     <>
       <div className="px-4 pb-2 pt-3.5">
         <div className="flex items-baseline justify-between gap-2">
-          <h2 className="text-[15px]">Hurricane Tracker</h2>
+          <h2 className="text-[15px]">Tropical Cyclone Tracker</h2>
           <span className="num text-[11px] text-mute">{status === 'loading' ? '' : `${list.length} active`}</span>
         </div>
         <p className="mt-0.5 text-[11px] text-mute">{sub}</p>
@@ -253,7 +253,7 @@ export function StormPanelBody({ scrollMax }: { scrollMax?: number }) {
 export default function StormPanel() {
   return (
     <motion.section
-      aria-label="Hurricane Tracker"
+      aria-label="Tropical Cyclone Tracker"
       initial={{ x: -32, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}

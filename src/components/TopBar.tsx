@@ -11,12 +11,11 @@ import { windSourceLabel } from '../lib/windSource';
 export function Logo() {
   return (
     <div className="flex items-center gap-2 select-none" aria-label={BRAND.name}>
-      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="#9D0300" />
-        <path d="M16 6a10 10 0 0 1 8 16M16 26a10 10 0 0 1-8-16" stroke="#fff" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-        <circle cx="16" cy="16" r="3" fill="#fff" />
-      </svg>
-      <span className="font-ui text-[20px] leading-none tracking-tight text-white" style={{ textShadow: '0 1px 8px rgba(0,0,0,.6)' }}>
+      <img src="/logo.png" alt="" width={28} height={28} className="h-7 w-7 object-contain" />
+      <span
+        className="font-ui text-[20px] leading-none tracking-tight text-ink"
+        style={{ textShadow: '0 1px 6px rgba(255,255,255,.8)' }}
+      >
         {BRAND.name}
       </span>
     </div>

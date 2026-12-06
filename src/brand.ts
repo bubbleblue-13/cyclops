@@ -1,6 +1,6 @@
-// Brand setup — change these and the whole app follows.
+// Brand setup 
 export const BRAND = {
-  name: 'Eyewall',
-  tagline: 'Every storm. Every hour.',
-  sources: 'NOAA NHC · JTWC · GFS · ECMWF',
+  name: 'CYCLOPS',
+  tagline: 'Tropical Cyclone Tracking and Protection System',
+  sources: 'NOAA NHC · NOAA GFS',
 } as const;
