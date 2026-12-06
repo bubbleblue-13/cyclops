@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useStore } from './store';
 import { loadStorms, STORM_REFRESH_MS } from './lib/data';
-import { initWind } from './lib/windSource';
+import { initWind, setWindListener } from './lib/windSource';
 import { clock } from './lib/field';
 import { prefersReducedMotion, useMedia } from './lib/motion';
 import MapView from './components/MapView';
@@ -42,6 +42,7 @@ function useStormData() {
 /** Drives the shared atmosphere: eases toward the chosen forecast hour and refreshes wind. */
 function useFieldClock() {
   useEffect(() => {
+    setWindListener(() => clock.invalidate());
     void initWind();
     let raf = 0;
     let last = performance.now();
