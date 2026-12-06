@@ -29,6 +29,10 @@ jobs:
       - name: Build wind JSON from GFS
         run: python scripts/gfs_wind.py wind_out 120
 
+      - name: Build temperature, pressure, waves from GFS
+        run: python scripts/gfs_scalar.py wind_out 120
+        continue-on-error: true
+
       - name: Publish to data branch
         run: |
           cd wind_out
