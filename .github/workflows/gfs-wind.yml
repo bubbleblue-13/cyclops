@@ -1,0 +1,41 @@
+name: GFS wind
+
+on:
+  schedule:
+    # GFS 00/06/12/18Z tersedia di NOMADS sekitar 3.5-4.5 jam setelah jamnya
+    - cron: "30 4,10,16,22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install eccodes
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libeccodes-dev
+          pip install numpy eccodes
+
+      - name: Build wind JSON from GFS
+        run: python scripts/gfs_wind.py wind_out 120
+
+      - name: Publish to data branch
+        run: |
+          cd wind_out
+          git init -b data
+          git config user.name "gfs-wind-bot"
+          git config user.email "gfs-wind-bot@users.noreply.github.com"
+          git add .
+          git commit -m "GFS wind $(date -u +%Y-%m-%dT%H:%MZ)"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin data
