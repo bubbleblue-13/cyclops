@@ -1,85 +1,70 @@
-/**
- * Vercel Serverless Function — active tropical cyclones.
- *
- * Source: NOAA National Hurricane Center `CurrentStorms.json` (Atlantic, East &
- * Central Pacific). NHC publishes one current fix per storm here; it does not
- * include the forecast track, so `forecast` is empty and the UI says so.
- * (Forecast tracks live in NHC's GIS products — see README for how to add them.)
- *
- * JTWC (West Pacific / Indian / Southern Hemisphere) has no stable public JSON
- * feed; add a parser for its ATCF/WARNING products and append to `storms`.
- */
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { Basin, Fix, Storm } from '../types';
+import { bearing, distanceNm, wrapLon } from './geo';
+import { categoryOf } from './colors';
 
-interface NhcStorm {
-  id: string;
-  name: string;
-  classification?: string;
-  intensity?: string;
-  pressure?: string;
-  latitudeNumeric?: number | string;
-  longitudeNumeric?: number | string;
-  latitude?: string;
-  longitude?: string;
-  movementDir?: number | string;
-  movementSpeed?: number | string;
-  lastUpdate?: string;
+export const BASIN_NAME: Record<Basin, string> = {
+  AL: 'Atlantic',
+  EP: 'E. Pacific',
+  WP: 'W. Pacific',
+  IO: 'Indian',
+  SH: 'S. Hemisphere',
+};
+
+export function nowFix(s: Storm): Fix {
+  return s.past[s.past.length - 1];
 }
 
-function parseCoord(num: unknown, text: unknown): number | null {
-  if (num !== undefined && num !== null && num !== '' && !Number.isNaN(Number(num))) return Number(num);
-  if (typeof text === 'string') {
-    const m = text.trim().match(/^([\d.]+)\s*°?\s*([NSEW])$/i);
-    if (m) {
-      const v = parseFloat(m[1]);
-      return /[SW]/i.test(m[2]) ? -v : v;
-    }
-  }
-  return null;
+/** Hours (relative to storm.issued) for a timeline hour (relative to t0). */
+export function stormHour(s: Storm, hour: number, t0: number): number {
+  return hour + (t0 - s.issued) / 3_600_000;
 }
 
-export default async function handler(_req: VercelRequest, res: VercelResponse) {
-  try {
-    const r = await fetch('https://www.nhc.noaa.gov/CurrentStorms.json', {
-      headers: { 'User-Agent': 'eyewall/1.0 (+https://vercel.com)' },
-    });
-    if (!r.ok) throw new Error(`NHC ${r.status}`);
-    const json = (await r.json()) as { activeStorms?: NhcStorm[] };
-    const storms = (json.activeStorms ?? [])
-      .map((s) => {
-        const lat = parseCoord(s.latitudeNumeric, s.latitude);
-        const lon = parseCoord(s.longitudeNumeric, s.longitude);
-        if (lat === null || lon === null) return null;
-        const prefix = s.id.slice(0, 2).toLowerCase();
-        const basin = prefix === 'al' ? 'AL' : 'EP'; // ep + cp → E. Pacific
-        const issued = s.lastUpdate ? Date.parse(s.lastUpdate) : Date.now();
-        const mph = Number(s.movementSpeed);
-        return {
-          id: s.id.toUpperCase(),
-          name: s.name,
-          basin,
-          issued: Number.isFinite(issued) ? issued : Date.now(),
-          past: [
-            {
-              h: 0,
-              lat,
-              lon,
-              wind: Number(s.intensity) || 0,
-              pressure: Number(s.pressure) || 1010,
-            },
-          ],
-          forecast: [],
-          motion:
-            Number.isFinite(mph) && s.movementDir !== undefined
-              ? { dir: Number(s.movementDir), speedKt: mph * 0.868976 }
-              : undefined,
-          source: 'live',
-        };
-      })
-      .filter(Boolean);
-    res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=300');
-    res.status(200).json({ storms, updated: Date.now() });
-  } catch (e) {
-    res.status(502).json({ error: String((e as Error).message) });
-  }
+/** Interpolated fix at storm-relative hour `h` (clamped to the available data). */
+export function fixAt(s: Storm, h: number): Fix {
+  const all = s.forecast.length ? [...s.past, ...s.forecast] : s.past;
+  if (h <= all[0].h) return all[0];
+  if (h >= all[all.length - 1].h) return all[all.length - 1];
+  let i = 1;
+  while (all[i].h < h) i++;
+  const a = all[i - 1];
+  const b = all[i];
+  const f = (h - a.h) / (b.h - a.h);
+  return {
+    h,
+    lat: a.lat + (b.lat - a.lat) * f,
+    lon: a.lon + wrapLon(b.lon - a.lon) * f,
+    wind: a.wind + (b.wind - a.wind) * f,
+    pressure: a.pressure + (b.pressure - a.pressure) * f,
+  };
+}
+
+export function movement(s: Storm): { dir: number; speedKt: number } {
+  if (s.motion) return s.motion;
+  const p = s.past;
+  if (p.length < 2) return { dir: 0, speedKt: 0 };
+  const a = p[p.length - 2];
+  const b = p[p.length - 1];
+  const dt = Math.max(1, b.h - a.h);
+  return {
+    dir: bearing(a.lat, a.lon, b.lat, b.lon),
+    speedKt: distanceNm(a.lat, a.lon, b.lat, b.lon) / dt,
+  };
+}
+
+export function typeLabel(basin: Basin, wind: number): string {
+  if (wind < 34) return 'Tropical Depression';
+  if (wind < 64) return 'Tropical Storm';
+  if (basin === 'WP') return wind >= 130 ? 'Super Typhoon' : 'Typhoon';
+  if (basin === 'AL' || basin === 'EP') return wind >= 96 ? 'Major Hurricane' : 'Hurricane';
+  return 'Tropical Cyclone';
+}
+
+export function categoryBadge(wind: number): string {
+  const c = categoryOf(wind);
+  return c.label;
+}
+
+/** Gust estimate (kt) when the feed gives none: ~1.25× sustained. */
+export function gustOf(wind: number): number {
+  return Math.round(wind * 1.25);
 }
