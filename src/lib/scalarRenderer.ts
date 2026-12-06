@@ -82,9 +82,17 @@ export function drawScalar(canvas: HTMLCanvasElement, map: MLMap, layer: ScalarL
     for (const k of copies) {
       ctx.beginPath();
       for (const poly of landPolygons) {
-        for (const ring of poly) {
+                for (const ring of poly) {
+          let lonU = 0;
           for (let i = 0; i < ring.length; i++) {
-            const x = ((ring[i][0] + 180) / 360 + k - view.cx) * view.ws + w / 2;
+            let lon = ring[i][0];
+            if (i) {
+              // jaga kesinambungan di garis bujur ±180° supaya tidak ada garis melintasi peta
+              while (lon - lonU > 180) lon -= 360;
+              while (lon - lonU < -180) lon += 360;
+            }
+            lonU = lon;
+            const x = ((lon + 180) / 360 + k - view.cx) * view.ws + w / 2;
             const y = projY(view, ring[i][1]);
             i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
           }
