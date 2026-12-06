@@ -90,7 +90,7 @@ export class StormLayers {
         .setHTML(
           `<div class="pp-t">${fmtStamp(p.ts)}</div>
            <div class="pp-r"><span>${p.kind === 'fcst' ? 'Forecast wind' : 'Wind'}</span><b>${fmtWind(p.wind, u)}</b></div>
-           <div class="pp-r"><span>Pressure</span><b>${p.pest ? '—' : `${Math.round(p.pres)} hPa`}</b></div>`,
+           <div class="pp-r"><span>Pressure</span><b>${p.pest ? `~${Math.round(p.pres)} hPa est.` : `${Math.round(p.pres)} hPa`}</b></div>`,
         )
         .addTo(map);
     };

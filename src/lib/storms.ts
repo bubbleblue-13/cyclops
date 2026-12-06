@@ -70,7 +70,7 @@ export function gustOf(wind: number): number {
   return Math.round(wind * 1.25);
 }
 
-/** Pressure label: "—" when the value is only an estimate. */
+/** Pressure label: "~928 hPa est." when the value is only an estimate. */
 export function presLabel(f: Fix): string {
-  return f.pEst ? '—' : `${Math.round(f.pressure)} hPa`;
+  return f.pEst ? `~${Math.round(f.pressure)} hPa est.` : `${Math.round(f.pressure)} hPa`;
 }

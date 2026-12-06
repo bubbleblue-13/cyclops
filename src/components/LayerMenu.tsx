@@ -18,7 +18,7 @@ export const LAYERS: Spec[] = [
   { id: 'temperature', label: 'Temperature', Icon: Thermometer },
   { id: 'pressure', label: 'Pressure', Icon: Gauge },
   { id: 'waves', label: 'Waves', Icon: Waves },
-  { id: 'hurricanes', label: 'Hurricanes', Icon: HurricaneIcon },
+  { id: 'hurricanes', label: 'Cyclones', Icon: HurricaneIcon },
 ];
 
 function LayerButton({ spec, tooltip }: { spec: Spec; tooltip: boolean }) {
