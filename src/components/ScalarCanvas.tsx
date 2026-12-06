@@ -3,6 +3,7 @@ import { useStore } from '../store';
 import { getMap } from '../lib/mapInstance';
 import { clock } from '../lib/field';
 import { drawScalar, type ScalarLayer } from '../lib/scalarRenderer';
+import { setScalarListener } from '../lib/scalarSource';
 
 const SCALARS: ScalarLayer[] = ['temperature', 'pressure', 'waves'];
 
@@ -51,10 +52,12 @@ export default function ScalarCanvas() {
     map.on('move', redraw);
     map.on('resize', redraw);
     const off = clock.subscribe(redraw);
+    setScalarListener(redraw); // a live frame just arrived
     return () => {
       map.off('move', redraw);
       map.off('resize', redraw);
       off();
+      setScalarListener(null);
       cancelAnimationFrame(queued);
     };
   }, [mapReady]);

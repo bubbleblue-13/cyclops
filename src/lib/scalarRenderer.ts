@@ -3,6 +3,8 @@ import { buildLUT, presScale, tempScale, waveScale } from './colors';
 import { clock } from './field';
 import { projX, projY, readView, unprojLat, unprojLon } from './mapInstance';
 import { landPolygons } from './land';
+import { scalarSampler, type ScalarKey } from './scalarSource';
+import { useStore } from '../store';
 
 export type ScalarLayer = 'temperature' | 'pressure' | 'waves';
 
@@ -15,6 +17,7 @@ const DEF = {
 const luts: Partial<Record<ScalarLayer, Uint8ClampedArray>> = {};
 const lut = (l: ScalarLayer) => (luts[l] ??= buildLUT(DEF[l].scale, DEF[l].lo, DEF[l].hi));
 
+const KEY: Record<ScalarLayer, ScalarKey> = { temperature: 'temp', pressure: 'pres', waves: 'wave' };
 let small: HTMLCanvasElement | null = null;
 
 export function drawScalar(canvas: HTMLCanvasElement, map: MLMap, layer: ScalarLayer): void {
@@ -41,12 +44,20 @@ export function drawScalar(canvas: HTMLCanvasElement, map: MLMap, layer: ScalarL
   const field = clock.field;
   const L = lut(layer);
   const { lo, hi } = DEF[layer];
+    // live GFS data when available, otherwise the synthetic field
+  const live = scalarSampler(KEY[layer], useStore.getState().hour);
   for (let r = 0; r < rows; r++) {
     const lat = unprojLat(view, r * CELL + CELL / 2);
     for (let c = 0; c < cols; c++) {
       const lon = unprojLon(view, c * CELL + CELL / 2);
-      const v =
-        layer === 'temperature' ? field.temp(lon, lat) : layer === 'pressure' ? field.pres(lon, lat) : field.wave(lon, lat);
+            const v = live
+        ? live(lon, lat)
+        : layer === 'temperature'
+          ? field.temp(lon, lat)
+          : layer === 'pressure'
+            ? field.pres(lon, lat)
+            : field.wave(lon, lat);
+      if (v !== v) continue; // no data (e.g. land in the wave grid): leave the pixel transparent
       let t = (v - lo) / (hi - lo);
       t = t < 0 ? 0 : t > 1 ? 1 : t;
       const li = Math.round(t * 255) * 3;
