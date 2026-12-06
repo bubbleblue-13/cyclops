@@ -22,7 +22,8 @@ interface Fix {
   lat: number;
   lon: number;
   wind: number; // kt
-  pressure: number; // hPa
+    pressure: number; // hPa
+  pEst?: boolean;
 }
 interface OutStorm {
   id: string;
@@ -40,6 +41,8 @@ const GDACS = 'https://www.gdacs.org/gdacsapi/api';
 const MS_TO_KT = 1 / 0.514444;
 const HOUR = 3_600_000;
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+/** Estimated min pressure (hPa) from max wind (kt), Atkinson–Holliday. Only used when the feed has none; flagged with pEst. */
+const estPressure = (kt: number) => Math.max(870, Math.round(1010 - Math.pow(Math.max(kt, 1) / 6.7, 1 / 0.644)));
 
 async function getJson(url: string, tries = 2): Promise<any> {
   let err: unknown;
@@ -68,7 +71,8 @@ interface NhcStorm {
   longitude?: string;
   movementDir?: number | string;
   movementSpeed?: number | string;
-  lastUpdate?: string;
+    lastUpdate?: string;
+  forecastAdvisory?: { url?: string };
 }
 
 function parseCoord(num: unknown, text: unknown): number | null {
@@ -83,6 +87,39 @@ function parseCoord(num: unknown, text: unknown): number | null {
   return null;
 }
 
+/** Parse forecast positions from the NHC forecast advisory text. Returns [] on any mismatch. */
+async function nhcForecast(url: string, issued: number): Promise<Fix[]> {
+  try {
+    const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(6000) });
+    if (!r.ok) return [];
+    const txt = (await r.text()).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
+    const out: Fix[] = [];
+    for (const b of txt.split(/(?:FORECAST|OUTLOOK) VALID/i).slice(1)) {
+      const blk = b.slice(0, 300);
+      const m = blk.match(/^\s*(\d{2})\/(\d{2})(\d{2})Z\s+([\d.]+)\s*([NS])\s+([\d.]+)\s*([EW])/);
+      const w = blk.match(/MAX WIND\s+(\d+)\s*KT/i);
+      if (!m || !w) continue;
+      const d = new Date(issued);
+      let t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), +m[1], +m[2], +m[3]);
+      if (t < issued - 36 * HOUR) t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, +m[1], +m[2], +m[3]);
+      const h = (t - issued) / HOUR;
+      if (h <= 0 || h > 132) continue;
+      const wind = +w[1];
+      out.push({
+        h,
+        lat: (m[5] === 'S' ? -1 : 1) * parseFloat(m[4]),
+        lon: (m[7] === 'W' ? -1 : 1) * parseFloat(m[6]),
+        wind,
+        pressure: estPressure(wind),
+        pEst: true,
+      });
+    }
+    return out.sort((a, b) => a.h - b.h);
+  } catch {
+    return [];
+  }
+}
+
 async function fromNhc(): Promise<OutStorm[]> {
   const json = (await getJson('https://www.nhc.noaa.gov/CurrentStorms.json')) as { activeStorms?: NhcStorm[] };
   const out: OutStorm[] = [];
@@ -92,15 +129,20 @@ async function fromNhc(): Promise<OutStorm[]> {
     if (lat === null || lon === null) continue;
     const prefix = s.id.slice(0, 2).toLowerCase();
     const basin: Basin = prefix === 'al' ? 'AL' : 'EP'; // ep + cp → E. Pacific
-    const issued = s.lastUpdate ? Date.parse(s.lastUpdate) : Date.now();
+    const parsed = s.lastUpdate ? Date.parse(s.lastUpdate) : Date.now();
+    const issued = Number.isFinite(parsed) ? parsed : Date.now();
     const mph = Number(s.movementSpeed);
+    const wind = Number(s.intensity) || 0;
+    const pres = Number(s.pressure);
+    const pOk = Number.isFinite(pres) && pres > 800 && pres < 1100;
+    const forecast = s.forecastAdvisory?.url ? await nhcForecast(s.forecastAdvisory.url, issued) : [];
     out.push({
       id: s.id.toUpperCase(),
       name: s.name,
       basin,
-      issued: Number.isFinite(issued) ? issued : Date.now(),
-      past: [{ h: 0, lat, lon, wind: Number(s.intensity) || 0, pressure: Number(s.pressure) || 1010 }],
-      forecast: [],
+      issued,
+      past: [{ h: 0, lat, lon, wind, pressure: pOk ? pres : estPressure(wind), ...(pOk ? {} : { pEst: true }) }],
+      forecast,
       motion:
         Number.isFinite(mph) && s.movementDir !== undefined
           ? { dir: Number(s.movementDir), speedKt: mph * 0.868976 }
@@ -201,13 +243,18 @@ function buildStorm(eventId: number, timeline: any, anchorNow: boolean): OutStor
   const basin = basinOf(last.lat, last.lon);
   if (!basin) return null;
 
-  const toFix = (r: Row): Fix => ({
-    h: (r.t - last.t) / HOUR,
-    lat: r.lat,
-    lon: r.lon,
-    wind: Math.round(r.wind * 10) / 10,
-    pressure: r.pres > 800 && r.pres < 1100 ? r.pres : 1010, // GDACS reports 0 = unknown
-  });
+    const toFix = (r: Row): Fix => {
+    const ok = r.pres > 800 && r.pres < 1100; // GDACS reports 0 = unknown
+    const wind = Math.round(r.wind * 10) / 10;
+    return {
+      h: (r.t - last.t) / HOUR,
+      lat: r.lat,
+      lon: r.lon,
+      wind,
+      pressure: ok ? r.pres : estPressure(wind),
+      ...(ok ? {} : { pEst: true }),
+    };
+  };
 
   return {
     id: `GD${eventId}`,

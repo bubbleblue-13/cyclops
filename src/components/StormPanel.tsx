@@ -5,7 +5,7 @@ import { useStore } from '../store';
 import type { BasinFilter, Storm } from '../types';
 import { categoryOf } from '../lib/colors';
 import { compass, D2R } from '../lib/geo';
-import { BASIN_NAME, fixAt, gustOf, movement, nowFix, stormHour, typeLabel } from '../lib/storms';
+import { BASIN_NAME, fixAt, gustOf, movement, nowFix, presLabel, stormHour, typeLabel } from '../lib/storms';
 import { fmtAgo, fmtLat, fmtLon, fmtWind, fromKt, UNIT_LABEL } from '../lib/units';
 import { CalmSea } from './Icons';
 
@@ -49,7 +49,7 @@ function StormRow({ storm }: { storm: Storm }) {
       <button
         onClick={() => select(selected ? null : storm.id)}
         aria-expanded={selected}
-        aria-label={`${storm.name}, ${cat.label}, ${Math.round(f.wind)} knots, ${Math.round(f.pressure)} hectopascals`}
+        aria-label={`${storm.name}, ${cat.label}, ${Math.round(f.wind)} knots${f.pEst ? '' : `, ${Math.round(f.pressure)} hectopascals`}`}
         className="btn flex h-16 w-full items-center gap-3 rounded-xl px-3 text-left hover:!translate-y-0 hover:bg-black/5"
       >
         <span className="cat-dot" style={{ ['--c' as string]: cat.color }} />
@@ -59,7 +59,7 @@ function StormRow({ storm }: { storm: Storm }) {
             <span className="num text-[11px] text-mute">{storm.basin}</span>
           </span>
           <span className="num block truncate text-[12px] text-mute">
-            {fmtWind(f.wind, units)} · {fmtWind(f.wind, secondary)} · {Math.round(f.pressure)} hPa
+            {fmtWind(f.wind, units)} · {fmtWind(f.wind, secondary)} · {presLabel(f)}
           </span>
         </span>
         <Sparkline values={storm.past.map((p) => p.wind)} color={cat.color} />
@@ -125,7 +125,7 @@ function StormDetail({ storm }: { storm: Storm }) {
       <div className="grid grid-cols-2 gap-1.5">
         <Stat label="Max wind" value={fmtWind(fx.wind, units)} />
         <Stat label="Gusts" value={fmtWind(gustOf(fx.wind), units)} />
-        <Stat label="Min pressure" value={`${Math.round(fx.pressure)} hPa`} />
+        <Stat label="Min pressure" value={presLabel(fx)} />
         <Stat label="Movement" value={mv.speedKt > 0.5 ? `${compass(mv.dir)} ${spd} ${UNIT_LABEL[units]}` : 'Stationary'} />
         <div className="col-span-2">
           <Stat label="Position" value={`${fmtLat(fx.lat)}  ${fmtLon(fx.lon)}`} />
@@ -137,7 +137,8 @@ function StormDetail({ storm }: { storm: Storm }) {
 
       <div className="mt-2.5">
         <div className="mb-1 text-[11px] uppercase tracking-wider text-mute">Forecast</div>
-        {hasFc ? (
+                {hasFc ? (
+          <>
           <table className="num w-full border-separate border-spacing-y-0.5 text-[12px]">
             <thead className="sr-only">
               <tr><th>Lead</th><th>Wind</th><th>Pressure</th></tr>
@@ -154,12 +155,14 @@ function StormDetail({ storm }: { storm: Storm }) {
                       {fmtWind(f.wind, units)}
                     </td>
                     <td className="py-1.5 text-mute">{c.short}</td>
-                    <td className="rounded-r-lg py-1.5 pr-2.5 text-right">{Math.round(f.pressure)} hPa</td>
+                    <td className="rounded-r-lg py-1.5 pr-2.5 text-right">{presLabel(f)}</td>
                   </tr>
                 );
               })}
             </tbody>
-          </table>
+                    </table>
+          <p className="mt-1 text-[11px] text-mute">Cone is approximate, not the official agency cone.</p>
+          </>
         ) : (
           <p className="rounded-lg bg-black/[0.04] px-2.5 py-2 text-[12px] text-mute">The live feed has no forecast track for this storm.</p>
         )}
@@ -224,8 +227,14 @@ export function StormPanelBody({ scrollMax }: { scrollMax?: number }) {
     () => storms.filter((s) => basin === 'ALL' || s.basin === basin).sort((a, b) => nowFix(b).wind - nowFix(a).wind),
     [storms, basin],
   );
-  const sub =
-    status === 'live' ? `NOAA NHC · updated ${updatedAt ? fmtAgo(updatedAt) : ''}` : status === 'cache' ? `Offline · cached ${updatedAt ? fmtAgo(updatedAt) : ''}` : status === 'demo' ? 'Demo data · 3 sample storms' : 'Loading…';
+    const sub =
+    status === 'live'
+      ? `NOAA NHC + GDACS/JTWC · updated ${updatedAt ? fmtAgo(updatedAt) : ''}`
+      : status === 'cache'
+        ? `Offline · cached ${updatedAt ? fmtAgo(updatedAt) : ''}`
+        : status === 'demo'
+          ? 'Demo data · 3 sample storms'
+          : 'Loading…';
   return (
     <>
       <div className="px-4 pb-2 pt-3.5">

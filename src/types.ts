@@ -20,6 +20,8 @@ export interface Fix {
   wind: number;
   /** min central pressure, hPa */
   pressure: number;
+  /** true = pressure is an estimate (feed gave none); show "—" in the UI */
+  pEst?: boolean;
 }
 
 export interface Storm {

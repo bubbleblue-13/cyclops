@@ -35,6 +35,7 @@ export function fixAt(s: Storm, h: number): Fix {
     lon: a.lon + wrapLon(b.lon - a.lon) * f,
     wind: a.wind + (b.wind - a.wind) * f,
     pressure: a.pressure + (b.pressure - a.pressure) * f,
+    pEst: a.pEst || b.pEst,
   };
 }
 
@@ -67,4 +68,9 @@ export function categoryBadge(wind: number): string {
 /** Gust estimate (kt) when the feed gives none: ~1.25× sustained. */
 export function gustOf(wind: number): number {
   return Math.round(wind * 1.25);
+}
+
+/** Pressure label: "—" when the value is only an estimate. */
+export function presLabel(f: Fix): string {
+  return f.pEst ? '—' : `${Math.round(f.pressure)} hPa`;
 }

@@ -82,7 +82,7 @@ export class StormLayers {
       const f = e.features?.[0];
       if (!f) return;
       map.getCanvas().style.cursor = 'pointer';
-      const p = f.properties as { ts: number; wind: number; pres: number; kind: string };
+      const p = f.properties as { ts: number; wind: number; pres: number; pest: boolean; kind: string };
       const u = useStore.getState().units;
       const coords = (f.geometry as Point).coordinates as [number, number];
       this.popup
@@ -90,7 +90,7 @@ export class StormLayers {
         .setHTML(
           `<div class="pp-t">${fmtStamp(p.ts)}</div>
            <div class="pp-r"><span>${p.kind === 'fcst' ? 'Forecast wind' : 'Wind'}</span><b>${fmtWind(p.wind, u)}</b></div>
-           <div class="pp-r"><span>Pressure</span><b>${Math.round(p.pres)} hPa</b></div>`,
+           <div class="pp-r"><span>Pressure</span><b>${p.pest ? '—' : `${Math.round(p.pres)} hPa`}</b></div>`,
         )
         .addTo(map);
     };
@@ -238,7 +238,7 @@ export class StormLayers {
         if (!shown) return;
         fixes.features.push({
           type: 'Feature',
-          properties: { color: categoryOf(f.wind).color, op, kind, wind: f.wind, pres: f.pressure, ts: st.issued + f.h * 3_600_000, sid: st.id },
+          properties: { color: categoryOf(f.wind).color, op, kind, wind: f.wind, pres: f.pressure, pest: !!f.pEst, ts: st.issued + f.h * 3_600_000, sid: st.id },
           geometry: { type: 'Point', coordinates: [f.lon, f.lat] },
         });
       };
