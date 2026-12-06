@@ -1,6 +1,6 @@
 import { scaleLinear } from 'd3-scale';
 import { interpolateRgb } from 'd3-interpolate';
-import type { LayerId } from '../types';
+import type { Basin, LayerId } from '../types';
 
 /* ───────── Storm intensity palette ───────── */
 export interface Category {
@@ -20,9 +20,70 @@ export const CATEGORIES: Category[] = [
   { key: 'C4', label: 'Category 4',          short: 'Cat 4', color: '#C92A2A', min: 113 },
   { key: 'C5', label: 'Category 5',          short: 'Cat 5', color: '#A61E6D', min: 137 },
 ];
-export function categoryOf(windKt: number): Category {
-  let c = CATEGORIES[0];
-  for (const k of CATEGORIES) if (windKt >= k.min) c = k;
+
+/* ───────── Per-basin intensity scales ───────── */
+export interface Scale {
+  agency: string;
+  /** multiplier from the feed's 1-min sustained wind to the agency's averaging period */
+  factor: number;
+  cats: Category[];
+}
+/** Reuse colour slot `ci` (0 = TD … 6 = Cat 5) with a basin-specific label and threshold. */
+const slot = (ci: number, label: string, short: string, min: number): Category => ({
+  key: CATEGORIES[ci].key,
+  label,
+  short,
+  color: CATEGORIES[ci].color,
+  min,
+});
+const SSHWS: Scale = { agency: 'Saffir-Simpson', factor: 1, cats: CATEGORIES };
+const BOM: Scale = {
+  agency: 'Australian BoM',
+  factor: 0.93,
+  cats: [
+    slot(0, 'Tropical Low', 'TL', 0),
+    slot(1, 'Category 1', 'Cat 1', 34),
+    slot(2, 'Category 2', 'Cat 2', 48),
+    slot(3, 'Category 3', 'Cat 3', 64),
+    slot(5, 'Category 4', 'Cat 4', 86),
+    slot(6, 'Category 5', 'Cat 5', 108),
+  ],
+};
+const IMD: Scale = {
+  agency: 'IMD',
+  factor: 0.93,
+  cats: [
+    slot(0, 'Depression', 'D', 0),
+    slot(0, 'Deep Depression', 'DD', 28),
+    slot(1, 'Cyclonic Storm', 'CS', 34),
+    slot(2, 'Severe Cyclonic Storm', 'SCS', 48),
+    slot(3, 'Very Severe Cyclonic Storm', 'VSCS', 64),
+    slot(5, 'Extremely Severe Cyclonic Storm', 'ESCS', 90),
+    slot(6, 'Super Cyclonic Storm', 'SuCS', 120),
+  ],
+};
+const JMA: Scale = {
+  agency: 'JMA',
+  factor: 0.93,
+  cats: [
+    slot(0, 'Tropical Depression', 'TD', 0),
+    slot(1, 'Tropical Storm', 'TS', 34),
+    slot(2, 'Severe Tropical Storm', 'STS', 48),
+    slot(3, 'Typhoon', 'Typhoon', 64),
+    slot(5, 'Very Strong Typhoon', 'V. Strong', 85),
+    slot(6, 'Violent Typhoon', 'Violent', 105),
+  ],
+};
+const SCALES: Record<Basin, Scale> = { AL: SSHWS, EP: SSHWS, WP: JMA, IO: IMD, SH: BOM };
+
+export const scaleOf = (basin: Basin): Scale => SCALES[basin];
+
+/** Category for a 1-min sustained wind (kt). Without `basin` it falls back to Saffir-Simpson. */
+export function categoryOf(windKt: number, basin?: Basin): Category {
+  const sc = basin ? SCALES[basin] : SSHWS;
+  const w = windKt * sc.factor;
+  let c = sc.cats[0];
+  for (const k of sc.cats) if (w >= k.min) c = k;
   return c;
 }
 

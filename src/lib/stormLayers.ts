@@ -212,7 +212,7 @@ export class StormLayers {
         const seg = pastSegs[r.i];
         past.features.push({
           type: 'Feature',
-          properties: { color: categoryOf((seg.a.wind + seg.b.wind) / 2).color, op, sid: st.id },
+          properties: { color: categoryOf((seg.a.wind + seg.b.wind) / 2, st.basin).color, op, sid: st.id },
           geometry: { type: 'LineString', coordinates: [r.a, r.b] },
         });
       }
@@ -220,7 +220,7 @@ export class StormLayers {
         const seg = fcstSegs[r.i];
         fcst.features.push({
           type: 'Feature',
-          properties: { color: categoryOf((seg.a.wind + seg.b.wind) / 2).color, op, sid: st.id },
+          properties: { color: categoryOf((seg.a.wind + seg.b.wind) / 2, st.basin).color, op, sid: st.id },
           geometry: { type: 'LineString', coordinates: [r.a, r.b] },
         });
       }
@@ -238,7 +238,7 @@ export class StormLayers {
         if (!shown) return;
         fixes.features.push({
           type: 'Feature',
-          properties: { color: categoryOf(f.wind).color, op, kind, wind: f.wind, pres: f.pressure, pest: !!f.pEst, ts: st.issued + f.h * 3_600_000, sid: st.id },
+          properties: { color: categoryOf(f.wind, st.basin).color, op, kind, wind: f.wind, pres: f.pressure, pest: !!f.pEst, ts: st.issued + f.h * 3_600_000, sid: st.id },
           geometry: { type: 'Point', coordinates: [f.lon, f.lat] },
         });
       };

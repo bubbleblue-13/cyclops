@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Crosshair, Share2 } from 'lucide-react';
 import { useStore } from '../store';
 import type { BasinFilter, Storm } from '../types';
-import { categoryOf } from '../lib/colors';
+import { categoryOf, scaleOf } from '../lib/colors';
 import { compass, D2R } from '../lib/geo';
 import { BASIN_NAME, fixAt, gustOf, movement, nowFix, presLabel, stormHour, typeLabel } from '../lib/storms';
 import { fmtAgo, fmtLat, fmtLon, fmtWind, fromKt, UNIT_LABEL } from '../lib/units';
@@ -42,7 +42,7 @@ function StormRow({ storm }: { storm: Storm }) {
   const selected = useStore((s) => s.selectedId === storm.id);
   const select = useStore((s) => s.select);
   const f = nowFix(storm);
-  const cat = categoryOf(f.wind);
+  const cat = categoryOf(f.wind, storm.basin);
   const secondary = units === 'kt' ? 'kmh' : 'kt';
   return (
     <div className={`rounded-xl border ${selected ? 'border-black/15 bg-black/[0.06]' : 'border-transparent'}`}>
@@ -95,7 +95,7 @@ function StormDetail({ storm }: { storm: Storm }) {
   const { units, hour, t0, following, toggleFollow, showToast } = useStore();
   const now = nowFix(storm);
   const fx = fixAt(storm, stormHour(storm, hour, t0));
-  const cat = categoryOf(fx.wind);
+  const cat = categoryOf(fx.wind, storm.basin);
   const mv = movement(storm);
   const spd = Math.round(fromKt(mv.speedKt, units));
 
@@ -120,7 +120,7 @@ function StormDetail({ storm }: { storm: Storm }) {
         <span className="font-ui rounded-md px-2 py-1 text-[12px] text-white" style={{ background: cat.color }}>
           {cat.label}
         </span>
-        <span className="text-[12px] text-mute">{typeLabel(storm.basin, fx.wind)} · {BASIN_NAME[storm.basin]}</span>
+        <span className="text-[12px] text-mute">{typeLabel(storm.basin, fx.wind)} · {BASIN_NAME[storm.basin]} · {scaleOf(storm.basin).agency} scale</span>
       </div>
       <div className="grid grid-cols-2 gap-1.5">
         <Stat label="Max wind" value={fmtWind(fx.wind, units)} />
@@ -146,7 +146,7 @@ function StormDetail({ storm }: { storm: Storm }) {
             <tbody>
               {leads.map((l) => {
                 const f = fixAt(storm, now.h + l);
-                const c = categoryOf(f.wind);
+                const c = categoryOf(f.wind, storm.basin);
                 return (
                   <tr key={l} className="bg-black/[0.04]">
                     <td className="rounded-l-lg py-1.5 pl-2.5 text-mute">+{l}h</td>
