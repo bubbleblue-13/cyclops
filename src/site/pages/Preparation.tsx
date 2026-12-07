@@ -126,9 +126,16 @@ export default function Preparation() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px 40px', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 6 }}>
             <b style={{ fontFamily: "'Bricolage Grotesque',sans-serif", fontSize: 26 }}>Local emergency contacts</b>
-            <span style={{ fontSize: 15, lineHeight: 1.65, color: '#3F5A70' }}>Add the national disaster agency and weather service for your country here (for example BNPB and BMKG in Indonesia).</span>
+            <span style={{ fontSize: 15, lineHeight: 1.65, color: '#3F5A70' }}>In Indonesia, use the numbers shown here (112 is not active in every region). Elsewhere, contact your national disaster agency and weather service.</span>
           </div>
-          <span style={{ border: '2px dashed #127F96', borderRadius: 16, padding: '14px 22px', fontWeight: 700 }}>CONTACT SLOT · by country</span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+            {[['112', 'Emergency call'], ['117', 'BNPB · disasters'], ['196', 'BMKG · weather']].map(([num, label]) => (
+              <a key={num} href={`tel:${num}`} style={{ border: '2px solid #127F96', borderRadius: 16, padding: '12px 22px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                <b style={{ fontSize: 24 }}>{num}</b>
+                <span style={{ fontSize: 13 }}>{label}</span>
+              </a>
+            ))}
+          </div>
         </div>
       </Band>
     </Page>

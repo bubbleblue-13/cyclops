@@ -92,9 +92,9 @@ export default function Warning() {
       <Band bg="#0B4F61" color="#fff" pad="96px clamp(20px,4vw,56px)">
         <div className="cy-split" style={{ alignItems: 'stretch', gap: '40px 56px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 18 }}>
-            <span className="cy-eyebrow">SUGGESTION · TRY IT</span>
+            <span className="cy-eyebrow">TRY IT</span>
             <h2 className="cy-h2">Alert level <span style={{ color: '#FFD166' }}>simulator</span></h2>
-            <p style={{ fontSize: 16, lineHeight: 1.65, color: '#CFE6EC' }}>Pick the three factors and see the level. One visible rule removes the gaps in the table above, such as Category 4 at 30 hours.</p>
+            <p style={{ fontSize: 16, lineHeight: 1.65, color: '#CFE6EC' }}>Pick the three factors and see the level. The simulator adds up all three, so it also covers cases the descriptions above do not, such as Category 4 at 30 hours.</p>
           </div>
           <div className="cy-result" role="status" style={{ background: r.bg, color: r.fg }}>
             <span className="k">RESULT · {score} OF 6 POINTS</span>
@@ -108,7 +108,7 @@ export default function Warning() {
           <OptionGroup label="3 · Vulnerability" items={VULN} value={v} onPick={setV} />
         </div>
         <p style={{ margin: '36px 0 0', fontSize: 13, lineHeight: 1.6, color: '#9DC3CF', textAlign: 'center' }}>
-          Points: intensity 0–2, lead time 0–2, vulnerability 0–2. Total 0–2 Watch, 3–4 Warning, 5–6 Emergency. Thresholds are a proposal to agree before building.
+          Points: intensity 0–2, lead time 0–2, vulnerability 0–2. Total 0–2 Watch, 3–4 Warning, 5–6 Emergency. These thresholds are an educational model by CYCLOPS, not an official standard.
         </p>
       </Band>
 
