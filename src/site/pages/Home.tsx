@@ -1,5 +1,6 @@
 import { Link } from '../Router';
 import { Band, Header, Page, WarnIcon } from '../Layout';
+import ActiveStormBanner from '../ActiveStormBanner';
 
 /* Put these three images in  public/img/  (names must match):
    tracker-screenshot.jpeg · layer-temperature.jpg · layer-pressure.jpg */
@@ -37,6 +38,7 @@ export default function Home() {
       {/* HERO */}
       <section className="cy-hero">
         <Header />
+        <ActiveStormBanner />
         <div className="cy-herobody">
           <span className="cy-eyebrow">REAL-TIME TROPICAL CYCLONE TRACKER</span>
           <h1 className="cy-h1">

@@ -150,3 +150,10 @@
 .cy-card .img b{font-size:13px;letter-spacing:.08em}
 .cy-card .img span{font-size:12px;line-height:1.5;color:#3F5A70}
 .cy-card .txt{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1}
+
+
+/* live storm strip (home) */
+.cy-live{margin:4px clamp(20px,4vw,56px) 0;background:#127F96;border-radius:14px;padding:12px 18px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:15px;color:#fff}
+.cy-live.calm{background:#17405F}
+.cy-live .tag{font-weight:800;letter-spacing:.08em;font-size:12px;background:#FFD166;color:#0D2B45;padding:4px 10px;border-radius:999px}
+.cy-live a{font-weight:700;text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}
