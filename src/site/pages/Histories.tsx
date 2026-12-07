@@ -16,12 +16,12 @@ interface Storm {
 }
 
 const STORMS: Storm[] = [
-  { name: 'Bhola', year: '1970', basin: 'Bay of Bengal · East Pakistan (now Bangladesh) and West Bengal, India', key: '300,000–500,000 deaths', note: 'The deadliest tropical cyclone on record. Storm surge flooded the low-lying islands of the Ganges delta.', tags: ['Deadliest'], accent: '#B3120F', accentFg: '#FFFFFF' },
-  { name: 'Typhoon Tip', year: '1979', basin: 'Northwest Pacific', key: '870 hPa', note: 'Lowest sea-level pressure ever recorded in a tropical cyclone, and the largest on record, about 2,200 km across.', tags: ['Most Intense'], accent: '#127F96', accentFg: '#FFFFFF' },
-  { name: 'Haiyan (Yolanda)', year: '2013', basin: 'Northwest Pacific · Philippines', key: '6,300+ deaths', note: 'Made landfall at Guiuan, Eastern Samar. JTWC estimated 1-minute winds near 315 km/h, among the strongest landfalls ever estimated.', tags: ['Deadliest', 'Most Intense'], accent: '#C23E15', accentFg: '#FFFFFF' },
-  { name: 'Patricia', year: '2015', basin: 'Eastern Pacific · Mexico', key: '345 km/h · 872 hPa', note: 'Highest sustained winds on record (1-minute) and the strongest cyclone in the Western Hemisphere. It weakened before landfall and caused relatively limited damage.', tags: ['Most Intense'], accent: '#FFD166', accentFg: '#0D2B45' },
-  { name: 'Harvey', year: '2017', basin: 'North Atlantic · Texas, USA', key: '1,539 mm rainfall', note: 'Slowed to a crawl over Texas and became the wettest tropical cyclone on record in the United States, with catastrophic flooding.', tags: ['Extreme Rainfall'], accent: '#0B4F61', accentFg: '#FFFFFF' },
-  { name: 'Seroja', year: '2021', basin: 'Timor Sea · Nusa Tenggara, Indonesia', key: '167+ deaths in Indonesia', note: 'A rare strong system near Indonesia. Flash floods and landslides hit East and West Nusa Tenggara.', tags: ['Extreme Rainfall', 'Indonesia / Regional'], accent: '#FF8A1F', accentFg: '#0D2B45' },
+  { name: 'Bhola', year: '1970', basin: 'Bay of Bengal · East Pakistan (now Bangladesh) and West Bengal, India', key: '300,000–500,000 deaths', note: 'The deadliest tropical cyclone on record. Storm surge flooded the low-lying islands of the Ganges delta.', tags: ['Deadliest'], accent: '#B3120F', accentFg: '#FFFFFF', image: '/img/histories/bhola.jpg' },
+  { name: 'Typhoon Tip', year: '1979', basin: 'Northwest Pacific', key: '870 hPa', note: 'Lowest sea-level pressure ever recorded in a tropical cyclone, and the largest on record, about 2,200 km across.', tags: ['Most Intense'], accent: '#127F96', accentFg: '#FFFFFF', image: '/img/histories/tip.jpg' },
+  { name: 'Haiyan (Yolanda)', year: '2013', basin: 'Northwest Pacific · Philippines', key: '6,300+ deaths', note: 'Made landfall at Guiuan, Eastern Samar. JTWC estimated 1-minute winds near 315 km/h, among the strongest landfalls ever estimated.', tags: ['Deadliest', 'Most Intense'], accent: '#C23E15', accentFg: '#FFFFFF', image: '/img/histories/haiyan.jpg' },
+  { name: 'Patricia', year: '2015', basin: 'Eastern Pacific · Mexico', key: '345 km/h · 872 hPa', note: 'Highest sustained winds on record (1-minute) and the strongest cyclone in the Western Hemisphere. It weakened before landfall and caused relatively limited damage.', tags: ['Most Intense'], accent: '#FFD166', accentFg: '#0D2B45', image: '/img/histories/patricia.jpg' },
+  { name: 'Harvey', year: '2017', basin: 'North Atlantic · Texas, USA', key: '1,539 mm rainfall', note: 'Slowed to a crawl over Texas and became the wettest tropical cyclone on record in the United States, with catastrophic flooding.', tags: ['Extreme Rainfall'], accent: '#0B4F61', accentFg: '#FFFFFF', image: '/img/histories/harvey.jpg' },
+  { name: 'Seroja', year: '2021', basin: 'Timor Sea · Nusa Tenggara, Indonesia', key: '167+ deaths in Indonesia', note: 'A rare strong system near Indonesia. Flash floods and landslides hit East and West Nusa Tenggara.', tags: ['Extreme Rainfall', 'Indonesia / Regional'], accent: '#FF8A1F', accentFg: '#0D2B45', image: '/img/histories/seroja.jpg' },
 ];
 
 const FILTERS = ['All', 'Deadliest', 'Most Intense', 'Extreme Rainfall', 'Indonesia / Regional'];
@@ -122,6 +122,3 @@ export default function Histories() {
     </Page>
   );
 }
-
-{ name: 'Bhola', year: '1970', basin: '...', key: '300,000–500,000 deaths', note: '...', tags: ['Deadliest'], accent: '#B3120F', accentFg: '#FFFFFF',
-  image: '/img/histories/bhola.jpg', credit: 'NOAA' },
