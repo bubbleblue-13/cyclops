@@ -1,8 +1,8 @@
 import App from '../App';
 import { Link, RouterProvider, useRoute } from './Router';
+import Histories from './pages/Histories';
 import Home from './pages/Home';
 import Preparation from './pages/Preparation';
-import Stub from './pages/Stub';
 import Warning from './pages/Warning';
 import './site.css';
 
@@ -22,7 +22,7 @@ function Routes() {
     case '/preparation':
       return <Preparation />;
     case '/histories':
-      return <Stub title="Most Dangerous TC Histories" />;
+      return <Histories />;
     default:
       return <Home />;
   }
