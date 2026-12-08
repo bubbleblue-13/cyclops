@@ -15,7 +15,7 @@ export function Header() {
     <header className="cy-head">
       <Link to="/" className="cy-brand">
         {/* Replace this box with <img src="/img/logo.svg" alt="" width={36} height={36} /> when you have a logo */}
-        <img src="/logo.png" alt="" width={36} height={36} style={{ display: 'block' }} />
+        <img src="/logo.jpeg" alt="" width={36} height={36} style={{ display: 'block' }} />
         CYCLOPS
       </Link>
       <nav className="cy-nav" aria-label="Main">
