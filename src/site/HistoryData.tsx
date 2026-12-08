@@ -4,6 +4,7 @@ import L from 'leaflet';
 import Chart from 'chart.js/auto';
 import bootstrapCss from 'bootstrap/dist/css/bootstrap.min.css?inline';
 import leafletCss from 'leaflet/dist/leaflet.css?inline';
+import TrackViewer from './TrackViewer';
 
 interface Row {
   name: string;
@@ -100,6 +101,7 @@ function Content() {
           <p className="text-secondary small text-center">Pressure values are agency estimates and methods differ between agencies.</p>
         </>
       )}
+      <TrackViewer />
     </div>
   );
 }
