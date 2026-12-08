@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Header, Page, Band } from '../Layout';
+import HistoryData from '../HistoryData';
 
 /* Card images: put files in public/img/histories/ and add  image: '/img/histories/bhola.jpg', credit: 'NOAA'  to a storm below. */
 interface Storm {
@@ -99,6 +100,7 @@ export default function Histories() {
         </p>
       </Band>
 
+      <HistoryData />
       <Band bg="#0D2B45" color="#fff" pad="88px clamp(20px,4vw,56px) 96px">
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 22 }}>
           <span className="cy-eyebrow">KEY INSIGHT</span>
